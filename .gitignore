@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+*.egg-info/
+
+# Environment
+.env
+
+# Data (large files)
+data/uploads/*
+data/chromadb/*
+data/postgres/*
+!data/uploads/.gitkeep
+!data/chromadb/.gitkeep
+!data/postgres/.gitkeep
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Mac
+.DS_Store
+
+# IDE
+.vscode/
+.idea/

@@ -1,0 +1,82 @@
+# ============================================================
+# Mnemo — docker-compose.yml
+# ============================================================
+# Services:
+#   postgres   — conversation logs + user profiles
+#   chromadb   — vector store (memory + docs + conversations)
+#   backend    — FastAPI + LangGraph + Claude API
+#   frontend   — React + Vite dashboard
+# ============================================================
+
+services:
+
+  # ----------------------------------------------------------
+  # POSTGRES — persistent conversation and user storage
+  # WHY Postgres over SQLite?
+  # Postgres handles concurrent writes properly and supports
+  # full-text search — useful for conversation history queries
+  # ----------------------------------------------------------
+  postgres:
+    image: postgres:15-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: mnemo
+      POSTGRES_PASSWORD: mnemo123
+      POSTGRES_DB: mnemo
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mnemo"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ----------------------------------------------------------
+  # CHROMADB — vector store for memory, docs, conversations
+  # WHY a separate ChromaDB container?
+  # Running ChromaDB as a server (not in-process) means
+  # both backend services can share the same vector store
+  # ----------------------------------------------------------
+  chromadb:
+    image: chromadb/chroma:latest
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./data/chromadb:/chroma/chroma
+    environment:
+      - IS_PERSISTENT=TRUE
+      - PERSIST_DIRECTORY=/chroma/chroma
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/heartbeat"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ----------------------------------------------------------
+  # BACKEND — FastAPI + LangGraph + Claude API
+  # ----------------------------------------------------------
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/data
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      chromadb:
+        condition: service_healthy
+
+  # ----------------------------------------------------------
+  # FRONTEND — React + Vite
+  # Runs separately so you can also run it with npm run dev
+  # ----------------------------------------------------------
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
