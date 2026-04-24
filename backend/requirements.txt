@@ -1,0 +1,36 @@
+# ============================================================
+# Mnemo Backend Dependencies
+# ============================================================
+
+# API framework
+fastapi==0.110.0
+uvicorn==0.29.0
+python-multipart==0.0.9
+
+# Anthropic Claude
+anthropic==0.25.0
+
+# LangGraph — workflow orchestration
+langgraph==0.0.69
+langchain==0.1.16
+langchain-anthropic==0.1.6
+
+# Vector DB
+chromadb==0.4.24
+
+# Database
+psycopg2-binary==2.9.9
+sqlalchemy==2.0.29
+alembic==1.13.1
+
+# Document parsing
+pymupdf==1.24.1
+python-docx==1.1.0
+pandas==2.2.1
+
+# Utilities
+pydantic==2.6.4
+pydantic-settings==2.2.1
+python-dotenv==1.0.1
+numpy==1.26.4
+tiktoken==0.6.0
